@@ -4,6 +4,10 @@
   <h1>{{ idea.title }}</h1>
   <img src="{{ idea.image.url }}" alt="{{ idea.title }}" width="400">
   <p>{{ idea.content|linebreaksbr }}</p>
+  <p>
+    <button type="button" class="star-btn" data-url="{% url 'idea_star' idea.pk %}">{% if is_starred %}★{% else %}☆{% endif %}</button>
+    찜 <span class="star-count">{{ idea.stars.count }}</span>개
+  </p>
   <p>관심도: {{ idea.interest }}</p>
   <p>
     예상 개발툴:

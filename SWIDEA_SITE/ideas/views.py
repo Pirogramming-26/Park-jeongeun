@@ -2,8 +2,9 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from .forms import DevToolForm, IdeaForm
-from .models import DevTool, Idea
+from .models import DevTool, Idea, IdeaStar
 from django.db.models import Count
+from django.http import JsonResponse
 
 
 def idea_list(request):
@@ -19,7 +20,12 @@ def idea_list(request):
     else:
         ideas = ideas.order_by('-pk')
 
-    return render(request, 'ideas/idea_list.html', {'ideas': ideas, 'sort': sort})
+        starred_ids = []
+    if request.user.is_authenticated:
+        starred_ids = request.user.stars.values_list('idea_id', flat=True)
+
+    context = {'ideas': ideas, 'sort': sort, 'starred_ids': starred_ids}
+    return render(request, 'ideas/idea_list.html', context)
 
 
 def devtool_list(request):
@@ -68,8 +74,10 @@ def devtool_delete(request, pk):
 
 def idea_detail(request, pk):
     idea = get_object_or_404(Idea, pk=pk)
-    return render(request, 'ideas/idea_detail.html', {'idea': idea})
-
+    is_starred = False
+    if request.user.is_authenticated:
+        is_starred = idea.stars.filter(user=request.user).exists()
+    return render(request, 'ideas/idea_detail.html', {'idea': idea, 'is_starred': is_starred})
 
 @login_required
 def idea_create(request):
@@ -102,3 +110,26 @@ def idea_delete(request, pk):
     idea = get_object_or_404(Idea, pk=pk)
     idea.delete()
     return redirect('idea_list')
+
+
+
+@login_required
+@require_POST
+def idea_star(request, pk):
+    idea = get_object_or_404(Idea, pk=pk)
+    star, created = IdeaStar.objects.get_or_create(user=request.user, idea=idea)
+    if not created:
+        star.delete()
+    return JsonResponse({'starred': created, 'star_count': idea.stars.count()})
+
+
+@login_required
+@require_POST
+def idea_interest(request, pk):
+    idea = get_object_or_404(Idea, pk=pk)
+    if request.POST.get('action') == 'up':
+        idea.interest += 1
+    else:
+        idea.interest -= 1
+    idea.save()
+    return JsonResponse({'interest': idea.interest})
