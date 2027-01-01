@@ -3,6 +3,14 @@
 {% block content %}
   <h1>아이디어 목록</h1>
   <a href="{% url 'idea_create' %}">아이디어 등록</a>
+    <form method="get">
+    <select name="sort" onchange="this.form.submit()">
+      <option value="newest" {% if sort == 'newest' %}selected{% endif %}>최신순</option>
+      <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>등록순</option>
+      <option value="name" {% if sort == 'name' %}selected{% endif %}>이름순</option>
+      <option value="star" {% if sort == 'star' %}selected{% endif %}>찜하기순</option>
+    </select>
+  </form>
   <ul>
     {% for idea in ideas %}
       <li>
@@ -10,7 +18,7 @@
           <img src="{{ idea.image.url }}" alt="{{ idea.title }}" width="200">
           {{ idea.title }}
         </a>
-        <p>관심도: {{ idea.interest }}</p>
+        <p>관심도: {{ idea.interest }} / 찜 {{ idea.star_count }}개</p>
       </li>
     {% empty %}
       <li>아직 등록된 아이디어가 없어요.</li>

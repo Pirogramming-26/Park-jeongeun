@@ -3,11 +3,23 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from .forms import DevToolForm, IdeaForm
 from .models import DevTool, Idea
+from django.db.models import Count
 
 
 def idea_list(request):
-    ideas = Idea.objects.all()
-    return render(request, 'ideas/idea_list.html', {'ideas': ideas})
+    sort = request.GET.get('sort', 'newest')
+    ideas = Idea.objects.annotate(star_count=Count('stars'))
+
+    if sort == 'star':
+        ideas = ideas.order_by('-star_count', '-pk')
+    elif sort == 'name':
+        ideas = ideas.order_by('title')
+    elif sort == 'oldest':
+        ideas = ideas.order_by('pk')
+    else:
+        ideas = ideas.order_by('-pk')
+
+    return render(request, 'ideas/idea_list.html', {'ideas': ideas, 'sort': sort})
 
 
 def devtool_list(request):
