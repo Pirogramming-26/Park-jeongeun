@@ -1,0 +1,19 @@
+{% extends 'ideas/base.html' %}
+
+{% block content %}
+  <h1>{{ idea.title }}</h1>
+  <img src="{{ idea.image.url }}" alt="{{ idea.title }}" width="400">
+  <p>{{ idea.content|linebreaksbr }}</p>
+  <p>관심도: {{ idea.interest }}</p>
+  <p>
+    예상 개발툴:
+    <a href="{% url 'devtool_detail' idea.devtool.pk %}">{{ idea.devtool.name }}</a>
+  </p>
+
+  <a href="{% url 'idea_update' idea.pk %}">수정</a>
+  <form action="{% url 'idea_delete' idea.pk %}" method="post" style="display: inline">
+    {% csrf_token %}
+    <button type="submit">삭제</button>
+  </form>
+  <a href="{% url 'idea_list' %}">목록으로</a>
+{% endblock %}

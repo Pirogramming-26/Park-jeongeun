@@ -2,4 +2,18 @@
 
 {% block content %}
   <h1>아이디어 목록</h1>
+  <a href="{% url 'idea_create' %}">아이디어 등록</a>
+  <ul>
+    {% for idea in ideas %}
+      <li>
+        <a href="{% url 'idea_detail' idea.pk %}">
+          <img src="{{ idea.image.url }}" alt="{{ idea.title }}" width="200">
+          {{ idea.title }}
+        </a>
+        <p>관심도: {{ idea.interest }}</p>
+      </li>
+    {% empty %}
+      <li>아직 등록된 아이디어가 없어요.</li>
+    {% endfor %}
+  </ul>
 {% endblock %}
